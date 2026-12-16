@@ -31,7 +31,7 @@ export function Button({
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-3xl bg-white p-5 ring-1 dark:bg-slate-900 ${className}`}>
+    <div className={`rounded-2xl bg-white p-5 ring-1 dark:bg-slate-900 ${className}`}>
       {children}
     </div>
   );
@@ -67,7 +67,7 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`sk-tape animate-pop max-h-[92vh] w-full overflow-y-auto rounded-3xl bg-white p-6 ring-1 dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        className={`sk-tape animate-pop max-h-[92vh] w-full overflow-y-auto rounded-2xl bg-white p-6 ring-1 dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-xl">{title}</h2>

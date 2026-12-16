@@ -47,8 +47,7 @@
   --radius-lg: 18px 6px 16px 7px / 7px 16px 6px 18px;
   --radius-xl: 225px 14px 255px 12px / 12px 255px 14px 225px;
   --radius-2xl: 255px 18px 225px 20px / 20px 225px 18px 255px;
-  /* Khung lớn: đường cong ngắn theo chiều dọc để cạnh trái/phải không lấn vào nội dung */
-  --radius-3xl: 38px 255px 30px 225px / 28px 36px 26px 38px;
+  --radius-3xl: 30px 220px 26px 240px / 240px 26px 220px 30px;
 
   --shadow-sm: 3px 3px 0 0 var(--sk-shadow);
   --shadow: 3px 4px 0 0 var(--sk-shadow);
