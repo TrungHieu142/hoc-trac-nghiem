@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { SettingsProvider } from './lib/settings';
 import { seedIfFirstRun } from './db/seed';
+import { autoInstallLibrary } from './lib/library';
 import { requestPersist } from './lib/backup';
 import HomePage from './features/home/HomePage';
 
@@ -21,7 +22,9 @@ function Loading() {
 
 export default function App() {
   useEffect(() => {
-    seedIfFirstRun().catch(console.error);
+    seedIfFirstRun()
+      .then(autoInstallLibrary)
+      .catch(console.error);
     requestPersist();
   }, []);
   return (

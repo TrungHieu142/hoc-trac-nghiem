@@ -9,6 +9,7 @@ import { guessMapping, parseJsonQuestions, parseRows, type ColumnMapping, type C
 import { downloadText, downloadXlsx, readImportFile, SAMPLE_SHEET, SAMPLE_TEXT } from '../../lib/parser/files';
 import { LETTERS, makeNormText } from '../../lib/parser/normalize';
 import { isBackupFile } from '../../lib/backup';
+import { BUILTIN_DECKS, installBuiltinDeck, installedDeckId, type BuiltinDeck } from '../../lib/library';
 
 const ROLE_LABEL: Record<ColumnRole, string> = {
   question: 'Câu hỏi',
@@ -136,6 +137,53 @@ function PreviewItem({
         </>
       )}
     </div>
+  );
+}
+
+function BuiltinLibrary() {
+  const installed = useLiveQuery(async () => {
+    const out: Record<string, number | null> = {};
+    for (const d of BUILTIN_DECKS) out[d.id] = await installedDeckId(d.id);
+    return out;
+  }, []);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const add = async (d: BuiltinDeck) => {
+    setBusy(d.id);
+    setErr('');
+    try {
+      await installBuiltinDeck(d);
+    } catch (e) {
+      setErr(String((e as Error).message ?? e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-semibold">📚 Thư viện bộ đề có sẵn</h2>
+      {BUILTIN_DECKS.map((d) => (
+        <div key={d.id} className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="font-medium">
+              <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
+              {d.name}
+            </div>
+            <div className="text-sm text-slate-500">{d.description}</div>
+          </div>
+          {installed?.[d.id] != null ? (
+            <Link to="/" className="text-sm font-semibold text-emerald-600">
+              ✓ Đã có trong máy – học ngay →
+            </Link>
+          ) : (
+            <Button size="sm" variant="primary" disabled={busy === d.id} onClick={() => add(d)}>
+              {busy === d.id ? 'Đang thêm...' : `+ Thêm ${d.count} câu`}
+            </Button>
+          )}
+        </div>
+      ))}
+      {err && <div className="text-sm text-red-600">{err}</div>}
+    </Card>
   );
 }
 
@@ -293,6 +341,8 @@ export default function ImportPage() {
         </div>
       )}
       {msg && <div className="rounded-xl bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200">{msg}</div>}
+
+      <BuiltinLibrary />
 
       <Card className="grid gap-4 sm:grid-cols-2">
         <Field label="Nhập vào bộ đề">
