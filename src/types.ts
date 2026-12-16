@@ -1,3 +1,5 @@
+import type { StudyPlan } from './lib/plan';
+
 export interface Deck {
   id?: number;
   name: string;
@@ -5,6 +7,8 @@ export interface Deck {
   color: string;
   createdAt: number;
   tags: string[];
+  /** Kế hoạch học hết bộ đề trước một ngày */
+  plan?: StudyPlan;
 }
 
 export interface Option {
@@ -67,6 +71,8 @@ export interface ReviewLogEntry {
   confidence: Confidence | null;
   ms: number;
   mode: StudyMode;
+  /** 1 = lần đầu trả lời câu này */
+  isNew?: 0 | 1;
 }
 
 export interface DailyStat {

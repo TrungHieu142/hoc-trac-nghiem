@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../../db/db';
-import { getDeckStats, getOverview } from '../../db/repo';
-import { Button, Card, DeckPicker, Empty, ProgressBar } from '../../components/ui';
+import { db, dayKey } from '../../db/db';
+import { countNewToday, getDeckStats, getOverview, getPlanQuota, updateDeck } from '../../db/repo';
+import { Button, Card, DeckPicker, Empty, Field, inputCls, Modal, ProgressBar } from '../../components/ui';
+import { addDays, formatDay, previewPlan } from '../../lib/plan';
 import { exportAll, needsBackupReminder } from '../../lib/backup';
 import { useSettings } from '../../lib/settings';
 import type { Deck, StudyMode } from '../../types';
@@ -20,10 +21,110 @@ const MODES: { mode: StudyMode | 'exam' | 'browse'; title: string; desc: string;
 
 const SCOPE_KEY = 'htn-scope';
 
+function PlanModal({ deck, untouched, onClose }: { deck: Deck; untouched: number; onClose: () => void }) {
+  const today = dayKey();
+  const [days, setDays] = useState(() => (deck.plan ? Math.max(1, daysUntil(today, deck.plan.endDay)) : 12));
+  const [reviewDays, setReviewDays] = useState(deck.plan?.reviewDays ?? 0);
+  const validDays = Math.max(1, Math.floor(days) || 1);
+  const validReview = Math.min(Math.max(0, Math.floor(reviewDays) || 0), validDays - 1);
+  const p = previewPlan(untouched, validDays, validReview);
+  const endDay = addDays(today, validDays - 1);
+  const save = async () => {
+    await updateDeck(deck.id!, { plan: { endDay, reviewDays: validReview, createdAt: Date.now() } });
+    onClose();
+  };
+  const remove = async () => {
+    await updateDeck(deck.id!, { plan: undefined });
+    onClose();
+  };
+  return (
+    <Modal open onClose={onClose} title={`Kế hoạch học – ${deck.name}`}>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Học hết trong (ngày)">
+            <input type="number" min={1} max={3650} className={inputCls} value={days} onChange={(e) => setDays(Number(e.target.value))} />
+          </Field>
+          <Field label="Dành ngày cuối để ôn" hint="Không học câu mới">
+            <input type="number" min={0} max={30} className={inputCls} value={reviewDays} onChange={(e) => setReviewDays(Number(e.target.value))} />
+          </Field>
+        </div>
+        <div className="rounded-2xl bg-indigo-50 p-4 dark:bg-indigo-950/50">
+          {untouched === 0 ? (
+            <p>Bạn đã học hết các câu của bộ đề này rồi 🎉</p>
+          ) : (
+            <>
+              <div className="text-3xl font-bold text-indigo-700 tabular-nums dark:text-indigo-300">
+                {p.perDay} <span className="text-base font-medium">câu mới / ngày</span>
+              </div>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {untouched.toLocaleString('vi')} câu chưa học ÷ {p.learnDays} ngày học
+                {validReview > 0 ? ` (+${validReview} ngày ôn cuối)` : ''} · hạn chót {formatDay(endDay)}
+                {p.daysNeeded < p.learnDays ? ` · thực tế xong sau ${p.daysNeeded} ngày` : ''}
+              </p>
+            </>
+          )}
+        </div>
+        <p className="text-xs text-slate-500">
+          Chỉ tiêu được tính lại mỗi ngày theo số câu còn lại: học dư thì hôm sau nhẹ hơn, bỏ một ngày thì phần thiếu được chia đều cho các
+          ngày sau. Câu ôn tập đến hạn vẫn được thêm vào bên cạnh câu mới.
+        </p>
+        <div className="flex flex-wrap justify-end gap-2">
+          {deck.plan && (
+            <Button variant="ghost" onClick={remove}>
+              Bỏ kế hoạch
+            </Button>
+          )}
+          <Button variant="primary" onClick={save} disabled={untouched === 0 && !deck.plan}>
+            Lưu kế hoạch
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function daysUntil(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+}
+
+function PlanLine({ deck, onEdit }: { deck: Deck; onEdit: () => void }) {
+  const q = useLiveQuery(() => getPlanQuota(deck), [deck]);
+  if (!deck.plan || !q) return null;
+  const doneToday = q.perDay > 0 && q.leftToday === 0;
+  return (
+    <button
+      onClick={onEdit}
+      className="flex flex-col gap-1.5 rounded-xl bg-slate-50 p-3 text-left text-sm ring-1 ring-slate-200 hover:ring-indigo-400 dark:bg-slate-800/60 dark:ring-slate-700"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <span className="font-medium">
+          📅{' '}
+          {q.overdue
+            ? <span className="text-red-600">Đã quá hạn {formatDay(deck.plan.endDay)}</span>
+            : q.reviewPhase
+              ? 'Giai đoạn ôn tổng'
+              : `Hôm nay: ${q.introducedToday}/${q.perDay} câu mới`}
+          {doneToday && ' ✅'}
+        </span>
+        <span className="text-xs text-slate-500">
+          {q.overdue ? '' : `còn ${q.daysLeft} ngày · hạn ${formatDay(deck.plan.endDay)}`}
+        </span>
+      </div>
+      {!q.reviewPhase && q.perDay > 0 && <ProgressBar value={q.introducedToday} max={q.perDay} color={doneToday ? 'bg-emerald-500' : 'bg-indigo-600'} />}
+      {q.perDay === 0 && !q.overdue && <span className="text-xs text-emerald-600">Đã học hết câu mới – tập trung ôn tập nhé!</span>}
+    </button>
+  );
+}
+
 function DeckRow({ deck, onStudy }: { deck: Deck; onStudy: () => void }) {
   const s = useLiveQuery(() => getDeckStats(deck.id!), [deck.id]);
+  const untouched = useLiveQuery(
+    async () => (await db.questions.where('deckId').equals(deck.id!).count()) - (await db.states.where('deckId').equals(deck.id!).count()),
+    [deck.id],
+  );
+  const [planOpen, setPlanOpen] = useState(false);
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex min-w-0 flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -36,10 +137,17 @@ function DeckRow({ deck, onStudy }: { deck: Deck; onStudy: () => void }) {
             </p>
           )}
         </div>
-        <Button size="sm" variant="primary" onClick={onStudy}>
-          Học
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button size="sm" onClick={() => setPlanOpen(true)} title="Đặt số ngày học hết bộ đề">
+            📅 {deck.plan ? 'Kế hoạch' : 'Đặt hạn'}
+          </Button>
+          <Button size="sm" variant="primary" onClick={onStudy}>
+            Học
+          </Button>
+        </div>
       </div>
+      <PlanLine deck={deck} onEdit={() => setPlanOpen(true)} />
+      {planOpen && untouched != null && <PlanModal deck={deck} untouched={Math.max(0, untouched)} onClose={() => setPlanOpen(false)} />}
       {s && s.total > 0 && (
         <>
           <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -86,7 +194,7 @@ export default function HomePage() {
     else nav(`/study?mode=${mode}${q}`);
   };
 
-  const newToday = Math.max(0, settings.newPerDay - (ov?.today.newCount ?? 0));
+  const newToday = useLiveQuery(() => countNewToday(scope, settings), [scope, settings]);
 
   return (
     <div className="space-y-6">
@@ -111,7 +219,7 @@ export default function HomePage() {
             <div className="text-sm text-indigo-100">cần ôn</div>
           </div>
           <div>
-            <div className="text-3xl font-bold tabular-nums">{ov ? Math.min(newToday, ov.newCount) : '–'}</div>
+            <div className="text-3xl font-bold tabular-nums">{newToday ?? '–'}</div>
             <div className="text-sm text-indigo-100">câu mới hôm nay</div>
           </div>
           <div>

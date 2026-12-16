@@ -1,10 +1,11 @@
 import Dexie from 'dexie';
 import { db, dayKey } from './db';
-import { FAR_FUTURE, HARD_LAPSES, MASTERED_DAYS } from '../lib/constants';
+import { HARD_LAPSES, MASTERED_DAYS } from '../lib/constants';
 import type { Confidence, DailyStat, Deck, Option, Question, ReviewState, StudyMode } from '../types';
 import { makeNormText, makeSearchText } from '../lib/parser/normalize';
 import { applyAnswer, newLearningState } from '../lib/scheduler/scheduler';
 import type { Settings } from '../lib/settings';
+import { computeQuota, type PlanQuota } from '../lib/plan';
 
 export const DECK_COLORS = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#dc2626', '#db2777', '#7c3aed', '#475569'];
 
@@ -213,6 +214,7 @@ export async function recordAnswer(
       confidence: ans.confidence,
       ms,
       mode,
+      isNew: prev ? 0 : 1,
     });
     const delta = {
       count: 1,
@@ -259,22 +261,70 @@ async function allDeckIds(): Promise<number[]> {
 }
 
 /** Câu chưa tốt nghiệp (mới hoặc đang học dở), ưu tiên câu đang học dở */
-export async function getNewIds(deckIds: number[], limit: number): Promise<number[]> {
-  const out: number[] = [];
-  for (const d of deckIds) {
-    if (out.length >= limit) break;
-    const [qids, grad, learning] = await Promise.all([
-      db.questions.where('deckId').equals(d).primaryKeys(),
-      db.states.where('[deckId+graduated]').equals([d, 1]).primaryKeys(),
-      db.states.where('[deckId+graduated]').equals([d, 0]).primaryKeys(),
-    ]);
-    const g = new Set(grad as number[]);
-    const l = learning as number[];
-    const ls = new Set(l);
-    const rest = (qids as number[]).filter((id) => !g.has(id) && !ls.has(id));
-    out.push(...l, ...rest);
+/** Câu đang học dở (chưa tốt nghiệp) và câu chưa học lần nào của một bộ đề */
+async function newCandidates(d: number): Promise<{ learning: number[]; fresh: number[] }> {
+  const [qids, grad, learning] = await Promise.all([
+    db.questions.where('deckId').equals(d).primaryKeys(),
+    db.states.where('[deckId+graduated]').equals([d, 1]).primaryKeys(),
+    db.states.where('[deckId+graduated]').equals([d, 0]).primaryKeys(),
+  ]);
+  const g = new Set(grad as number[]);
+  const l = learning as number[];
+  const ls = new Set(l);
+  return { learning: l, fresh: (qids as number[]).filter((id) => !g.has(id) && !ls.has(id)) };
+}
+
+// ---------------- Kế hoạch học ----------------
+
+export async function getPlanQuota(deck: Deck): Promise<(PlanQuota & { introducedToday: number }) | null> {
+  if (!deck.plan) return null;
+  const today = dayKey();
+  const [total, touched, introducedToday] = await Promise.all([
+    db.questions.where('deckId').equals(deck.id!).count(),
+    db.states.where('deckId').equals(deck.id!).count(),
+    db.logs
+      .where('day')
+      .equals(today)
+      .filter((l) => l.deckId === deck.id && l.isNew === 1)
+      .count(),
+  ]);
+  return { ...computeQuota(deck.plan, today, Math.max(0, total - touched), introducedToday), introducedToday };
+}
+
+/**
+ * Câu mới được phép học hôm nay, theo từng bộ đề.
+ * Bộ đề có kế hoạch dùng chỉ tiêu riêng; các bộ còn lại chia nhau giới hạn "câu mới mỗi ngày" trong Cài đặt.
+ * Câu đang học dở luôn được đưa vào (không tính vào chỉ tiêu).
+ */
+export async function getNewToday(deckIds: number[], s: Settings): Promise<Map<number, { learning: number[]; fresh: number[] }>> {
+  const planDecks = await db.decks.filter((d) => !!d.plan).toArray();
+  const quotas = new Map<number, number>();
+  let planIntroduced = 0;
+  for (const d of planDecks) {
+    const q = await getPlanQuota(d);
+    if (!q) continue;
+    quotas.set(d.id!, q.leftToday);
+    planIntroduced += q.introducedToday;
   }
-  return out.slice(0, limit);
+  const today = await getToday();
+  let shared = Math.max(0, s.newPerDay - Math.max(0, today.newCount - planIntroduced));
+  const out = new Map<number, { learning: number[]; fresh: number[] }>();
+  for (const d of deckIds) {
+    const { learning, fresh } = await newCandidates(d);
+    const n = quotas.has(d) ? quotas.get(d)! : shared;
+    const take = fresh.slice(0, n);
+    if (!quotas.has(d)) shared -= take.length;
+    out.set(d, { learning, fresh: take });
+  }
+  return out;
+}
+
+/** Số câu chưa học lần nào sẽ được học hôm nay (hiển thị ở trang chủ) */
+export async function countNewToday(deckIds: number[], s: Settings): Promise<number> {
+  const m = await getNewToday(deckIds.length ? deckIds : await allDeckIds(), s);
+  let n = 0;
+  for (const g of m.values()) n += g.fresh.length;
+  return n;
 }
 
 export async function getDueIds(deckIds: number[], limit: number, now = Date.now()): Promise<number[]> {
@@ -320,29 +370,34 @@ export async function getToday(): Promise<DailyStat> {
 export async function buildQueue(mode: StudyMode, deckIdsIn: number[], s: Settings): Promise<number[]> {
   const deckIds = deckIdsIn.length ? deckIdsIn : await allDeckIds();
   const today = await getToday();
-  const newLeft = Math.max(0, s.newPerDay - today.newCount);
   const reviewLeft = Math.max(0, s.reviewLimit - (today.reviewCount ?? 0));
+  const newIds = async () =>
+    [...(await getNewToday(deckIds, s)).values()].flatMap((g) => [...g.learning, ...g.fresh]).slice(0, s.sessionNew);
   switch (mode) {
     case 'learn':
-      return getNewIds(deckIds, Math.min(s.sessionNew, newLeft));
+      return newIds();
     case 'review':
       return getDueIds(deckIds, reviewLeft);
     case 'smart':
     case 'recall': {
       const due = await getDueIds(deckIds, reviewLeft);
-      const fresh = await getNewIds(deckIds, Math.min(s.sessionNew, newLeft));
-      return [...due, ...fresh];
+      return [...due, ...(await newIds())];
     }
     case 'wrong':
       return getWrongIds(deckIds, 50);
     case 'interleave': {
       const groups: number[][] = [];
+      const fresh = await getNewToday(deckIds, s);
+      const per = Math.ceil(s.sessionNew / deckIds.length);
+      let freshTotal = 0;
       for (const d of deckIds) {
         const due = await getDueIds([d], reviewLeft);
-        const fresh = await getNewIds([d], Math.ceil(Math.min(s.sessionNew, newLeft) / deckIds.length));
-        groups.push(shuffle([...due, ...fresh]));
+        const g = fresh.get(d);
+        const f = g ? [...g.learning, ...g.fresh].slice(0, per) : [];
+        freshTotal += f.length;
+        groups.push(shuffle([...due, ...f]));
       }
-      return roundRobin(groups).slice(0, reviewLeft + Math.min(s.sessionNew, newLeft));
+      return roundRobin(groups).slice(0, reviewLeft + freshTotal);
     }
     default:
       return [];
@@ -371,26 +426,26 @@ export interface DeckStats {
 }
 
 export async function getDeckStats(deckId: number, now = Date.now()): Promise<DeckStats> {
-  const [total, graduated, mastered, due, hard, wrong] = await Promise.all([
+  const [total, touched, mastered, due, hard, wrong] = await Promise.all([
     db.questions.where('deckId').equals(deckId).count(),
-    db.states.where('[deckId+graduated]').equals([deckId, 1]).count(),
+    db.states.where('deckId').equals(deckId).count(),
     db.states.where('[deckId+stability]').between([deckId, MASTERED_DAYS], [deckId, Dexie.maxKey], true, true).count(),
     db.states.where('[deckId+due]').between([deckId, Dexie.minKey], [deckId, now], true, true).count(),
     db.states.where('[deckId+lapses]').between([deckId, HARD_LAPSES], [deckId, Dexie.maxKey], true, true).count(),
     db.states.where('[deckId+wrongCount]').between([deckId, 1], [deckId, Dexie.maxKey], true, true).count(),
   ]);
-  return { total, newCount: total - graduated, learning: graduated - mastered, mastered, due, hard, wrong };
+  return { total, newCount: Math.max(0, total - touched), learning: Math.max(0, touched - mastered), mastered, due, hard, wrong };
 }
 
 export async function getOverview(now = Date.now()) {
   const [total, due, graduated, today, streak] = await Promise.all([
     db.questions.count(),
     db.states.where('due').belowOrEqual(now).count(),
-    db.states.where('due').below(FAR_FUTURE).count(),
+    db.states.count(),
     getToday(),
     getStreak(),
   ]);
-  return { total, due, newCount: total - graduated, today, streak };
+  return { total, due, newCount: Math.max(0, total - graduated), today, streak };
 }
 
 export async function getStreak(): Promise<number> {
