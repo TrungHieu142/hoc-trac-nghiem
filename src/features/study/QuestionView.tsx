@@ -89,7 +89,18 @@ export function QuestionView({
   }
 
   function choose(origIdx: number) {
-    if (answered || !revealed || pendingConf) return;
+    if (answered || !revealed) return;
+    // Đang hỏi mức tự tin: vẫn cho đổi đáp án trước khi chốt
+    if (pendingConf) {
+      if (multi) {
+        setPendingConf(false);
+        setSelected((s) => (s.includes(origIdx) ? s.filter((x) => x !== origIdx) : [...s, origIdx]));
+      } else {
+        setSelected([origIdx]);
+        elapsedRef.current = performance.now() - shownAt.current;
+      }
+      return;
+    }
     if (!instantFeedback) {
       const n = multi ? (selected.includes(origIdx) ? selected.filter((x) => x !== origIdx) : [...selected, origIdx]) : [origIdx];
       setSelected(n);
@@ -127,6 +138,16 @@ export function QuestionView({
         if (c) {
           e.preventDefault();
           finish(selected, c.key);
+          return;
+        }
+        // Phím chữ cái A, B, C... để đổi đáp án
+        const p = /^[a-i]$/i.test(e.key) && !['e', 'f', 'z'].includes(e.key.toLowerCase()) ? LETTERS.indexOf(e.key.toUpperCase()) : -1;
+        if (p >= 0 && p < order.length) {
+          e.preventDefault();
+          choose(order[p]);
+        } else if (e.key === 'Escape') {
+          setPendingConf(false);
+          if (!multi) setSelected([]);
         }
         return;
       }
@@ -208,7 +229,8 @@ export function QuestionView({
 
       {pendingConf && (
         <div className="animate-pop rounded-2xl bg-slate-100 p-3 dark:bg-slate-800">
-          <p className="mb-2 text-center text-sm font-medium">Bạn chắc chắn đến mức nào?</p>
+          <p className="text-center text-sm font-medium">Bạn chắc chắn đến mức nào?</p>
+          <p className="mb-2 text-center text-xs text-slate-500">Muốn đổi đáp án? Bấm vào lựa chọn khác.</p>
           <div className="grid grid-cols-3 gap-2">
             {CONF.map((c) => (
               <button key={c.key} onClick={() => finish(selected, c.key)} className={`min-h-12 rounded-xl font-semibold transition ${c.cls}`}>
