@@ -6,12 +6,11 @@ import { renderMarkdown } from '../lib/markdown';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-300 dark:disabled:bg-indigo-900',
-  secondary:
-    'bg-white text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-700',
-  ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
-  success: 'bg-emerald-600 text-white hover:bg-emerald-700',
+  primary: 'sk-press sk-hatch bg-indigo-600 text-white ring-1 hover:bg-indigo-700 disabled:bg-indigo-300 dark:disabled:bg-indigo-900',
+  secondary: 'sk-press bg-white text-slate-800 ring-1 hover:bg-[#fff4c2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+  ghost: 'text-slate-600 underline decoration-dashed decoration-1 underline-offset-4 hover:bg-[var(--hl-soft)] dark:text-slate-300',
+  danger: 'sk-press sk-hatch bg-red-600 text-white ring-1 hover:bg-red-700',
+  success: 'sk-press sk-hatch bg-emerald-600 text-white ring-1 hover:bg-emerald-700',
 };
 
 export function Button({
@@ -24,14 +23,14 @@ export function Button({
   return (
     <button
       {...p}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${sz} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl text-[1.05em] disabled:cursor-not-allowed disabled:opacity-60 ${sz} ${VARIANTS[variant]} ${className}`}
     />
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 ${className}`}>
+    <div className={`rounded-2xl bg-white p-4 ring-1 dark:bg-slate-900 ${className}`}>
       {children}
     </div>
   );
@@ -45,8 +44,8 @@ export function Markdown({ src, inline = false, className = '' }: { src: string;
 export function ProgressBar({ value, max, className = '', color = 'bg-indigo-600' }: { value: number; max: number; className?: string; color?: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 ${className}`}>
-      <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${pct}%` }} />
+    <div className={`h-3.5 overflow-hidden rounded-lg border-2 bg-white dark:bg-slate-900 ${className}`}>
+      <div className={`sk-hatch h-full rounded-md ${color} transition-all`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -61,17 +60,17 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        className={`sk-tape animate-pop max-h-[92vh] w-full overflow-y-auto rounded-2xl bg-white p-5 ring-1 dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="grid size-9 place-items-center rounded-lg text-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
+          <h2 className="text-xl">{title}</h2>
+          <button onClick={onClose} className="sk-press grid size-9 shrink-0 place-items-center rounded-lg text-2xl ring-1 hover:bg-[#ffd6d6] dark:hover:bg-red-950" aria-label="Đóng">
             ×
           </button>
         </div>
@@ -82,12 +81,12 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
 }
 
 export const inputCls =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900';
+  'w-full rounded-lg border-2 bg-white px-3 py-2.5 text-[1.05em] outline-none focus:bg-[#fffbe6] focus:shadow-[3px_3px_0_0_var(--sk-shadow)] dark:bg-slate-900 dark:focus:bg-slate-800';
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</span>
+      <span className="mb-1 block text-slate-700 dark:text-slate-300">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
@@ -106,9 +105,9 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}
+        className={`relative h-8 w-14 shrink-0 rounded-xl ring-1 transition ${checked ? 'sk-hatch bg-indigo-600' : 'bg-white dark:bg-slate-800'}`}
       >
-        <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${checked ? 'left-6' : 'left-1'}`} />
+        <span className={`absolute top-1 size-6 rounded-lg border-2 bg-white transition-all dark:bg-slate-200 ${checked ? 'left-7' : 'left-1'}`} />
       </button>
     </label>
   );
@@ -140,27 +139,25 @@ export function Chip({ active, onClick, children, color }: { active: boolean; on
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-sm ring-1 transition ${
-        active
-          ? 'bg-indigo-600 text-white ring-indigo-600'
-          : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+      className={`sk-press inline-flex min-h-9 items-center gap-2 rounded-xl px-3 ring-1 ${
+        active ? 'sk-hatch bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-[#fff4c2] dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
       }`}
     >
-      {color && <span className="size-2.5 rounded-full" style={{ background: color }} />}
+      {color && <span className="size-3 rounded-full border-2 border-current" style={{ background: color }} />}
       {children}
     </button>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 dark:border-slate-700">{children}</div>;
+  return <div className="rounded-2xl border-2 border-dashed p-8 text-center text-slate-600 dark:text-slate-300">✏️ {children}</div>;
 }
 
 export function Stat({ label, value, accent }: { label: string; value: ReactNode; accent?: string }) {
   return (
-    <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-      <div className={`text-2xl font-bold tabular-nums ${accent ?? ''}`}>{value}</div>
-      <div className="text-sm text-slate-500">{label}</div>
+    <div className="rounded-2xl bg-white p-4 ring-1 odd:rotate-[-0.6deg] even:rotate-[0.5deg] dark:bg-slate-900">
+      <div className={`text-3xl font-bold tabular-nums ${accent ?? ''}`}>{value}</div>
+      <div className="text-slate-500">{label}</div>
     </div>
   );
 }

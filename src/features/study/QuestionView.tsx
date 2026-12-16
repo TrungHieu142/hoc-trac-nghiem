@@ -175,7 +175,7 @@ export function QuestionView({
       {multi && <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Chọn tất cả đáp án đúng ({q.correct.length} đáp án)</p>}
 
       {!revealed ? (
-        <div className="space-y-3 rounded-2xl border-2 border-dashed border-indigo-300 p-6 text-center dark:border-indigo-800">
+        <div className="space-y-3 rounded-2xl border-2 border-dashed bg-[#fff8d6] p-6 text-center dark:bg-amber-950/30">
           <p className="text-slate-600 dark:text-slate-300">🧠 Hãy tự nghĩ ra đáp án trước khi xem các lựa chọn.</p>
           <Button variant="primary" size="lg" onClick={() => setRevealed(true)}>
             Hiện lựa chọn <kbd className="ml-1 rounded bg-white/20 px-1.5 text-sm">Space</kbd>
@@ -186,21 +186,21 @@ export function QuestionView({
           {order.map((orig, pos) => {
             const isSel = selected.includes(orig);
             const isRight = q.correct.includes(orig);
-            let cls = 'bg-white ring-slate-200 hover:ring-indigo-400 dark:bg-slate-900 dark:ring-slate-700';
+            let cls = 'bg-white hover:bg-[#fff8d6] dark:bg-slate-900 dark:hover:bg-slate-800';
             if (answered && instantFeedback) {
               if (isRight) cls = 'bg-emerald-50 ring-emerald-500 ring-2 dark:bg-emerald-950/60';
               else if (isSel) cls = 'bg-red-50 ring-red-500 ring-2 dark:bg-red-950/60 animate-shake';
-              else cls = 'bg-white ring-slate-200 opacity-60 dark:bg-slate-900 dark:ring-slate-800';
+              else cls = 'bg-white opacity-55 dark:bg-slate-900';
             } else if (isSel) cls = 'bg-indigo-50 ring-indigo-500 ring-2 dark:bg-indigo-950/60';
             return (
               <button
                 key={orig}
                 onClick={() => choose(orig)}
                 disabled={answered}
-                className={`flex min-h-14 w-full items-start gap-3 rounded-2xl p-3.5 text-left ring-1 transition active:scale-[0.995] ${cls}`}
+                className={`flex min-h-14 w-full items-start gap-3 rounded-2xl p-3.5 text-left ring-1 ${answered ? '' : 'sk-press'} ${cls}`}
               >
                 <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold ${
+                  className={`grid size-8 shrink-0 place-items-center rounded-md border-2 text-sm font-bold ${
                     answered && instantFeedback && isRight
                       ? 'bg-emerald-600 text-white'
                       : answered && instantFeedback && isSel
@@ -228,12 +228,12 @@ export function QuestionView({
       )}
 
       {pendingConf && (
-        <div className="animate-pop rounded-2xl bg-slate-100 p-3 dark:bg-slate-800">
+        <div className="sk-tape animate-pop mt-5 rounded-2xl bg-[#fff8d6] p-3 ring-1 dark:bg-slate-800">
           <p className="text-center text-sm font-medium">Bạn chắc chắn đến mức nào?</p>
           <p className="mb-2 text-center text-xs text-slate-500">Muốn đổi đáp án? Bấm vào lựa chọn khác.</p>
           <div className="grid grid-cols-3 gap-2">
             {CONF.map((c) => (
-              <button key={c.key} onClick={() => finish(selected, c.key)} className={`min-h-12 rounded-xl font-semibold transition ${c.cls}`}>
+              <button key={c.key} onClick={() => finish(selected, c.key)} className={`sk-press sk-hatch min-h-12 rounded-xl font-semibold ring-1 ${c.cls}`}>
                 {c.label}
                 <span className="ml-1 text-xs opacity-75">({c.hint})</span>
               </button>

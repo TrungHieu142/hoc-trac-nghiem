@@ -10,7 +10,7 @@ const NAV = [
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-6" aria-hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-6" aria-hidden>
       <path d={d} />
     </svg>
   );
@@ -19,11 +19,11 @@ function Icon({ d }: { d: string }) {
 export function Layout() {
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
+      <header className="sticky top-0 z-30 border-b-2 bg-slate-50/90 backdrop-blur dark:bg-slate-950/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <NavLink to="/" className="flex items-center gap-2 font-bold">
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
-            <span>Học Trắc Nghiệm</span>
+          <NavLink to="/" className="flex items-center gap-2 text-xl">
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8 -rotate-6" />
+            <span className="sk-hl font-bold">Học Trắc Nghiệm</span>
           </NavLink>
           <nav className="hidden gap-1 md:flex">
             {NAV.map((n) => (
@@ -32,7 +32,7 @@ export function Layout() {
                 to={n.to}
                 end={n.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`
+                  `rounded-lg px-3 py-1.5 text-lg ${isActive ? 'bg-white ring-1 -rotate-1 text-indigo-700 dark:bg-slate-800 dark:text-indigo-300' : 'text-slate-600 hover:bg-[var(--hl-soft)] dark:text-slate-400'}`
                 }
               >
                 {n.label}
@@ -44,18 +44,18 @@ export function Layout() {
       <main className="mx-auto max-w-5xl px-4 py-5">
         <Outlet />
       </main>
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 bg-slate-50/95 backdrop-blur md:hidden dark:bg-slate-950/95">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.to === '/'}
             className={({ isActive }) =>
-              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`
+              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'text-indigo-700 dark:text-indigo-300 [&>svg]:-rotate-6 [&>svg]:scale-110 [&>span]:bg-[var(--hl-soft)] [&>span]:px-1 [&>span]:rounded-sm' : 'text-slate-500'}`
             }
           >
             <Icon d={n.icon} />
-            {n.label}
+            <span>{n.label}</span>
           </NavLink>
         ))}
       </nav>

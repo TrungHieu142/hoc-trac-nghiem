@@ -94,7 +94,7 @@ function PlanLine({ deck, onEdit }: { deck: Deck; onEdit: () => void }) {
   return (
     <button
       onClick={onEdit}
-      className="flex flex-col gap-1.5 rounded-xl bg-slate-50 p-3 text-left text-sm ring-1 ring-slate-200 hover:ring-indigo-400 dark:bg-slate-800/60 dark:ring-slate-700"
+      className="sk-press flex flex-col gap-1.5 rounded-xl border-2 border-dashed bg-[#fff8d6] p-3 text-left text-sm hover:bg-[#fff1b0] dark:bg-amber-950/30 dark:hover:bg-amber-950/50"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <span className="font-medium">
@@ -128,8 +128,8 @@ function DeckRow({ deck, onStudy }: { deck: Deck; onStudy: () => void }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="size-3 shrink-0 rounded-full" style={{ background: deck.color }} />
-            <h3 className="truncate font-semibold">{deck.name}</h3>
+            <span className="size-3.5 shrink-0 rounded-full border-2 border-current" style={{ background: deck.color }} />
+            <h3 className="truncate text-lg">{deck.name}</h3>
           </div>
           {s && (
             <p className="mt-1 text-sm text-slate-500">
@@ -150,9 +150,9 @@ function DeckRow({ deck, onStudy }: { deck: Deck; onStudy: () => void }) {
       {planOpen && untouched != null && <PlanModal deck={deck} untouched={Math.max(0, untouched)} onClose={() => setPlanOpen(false)} />}
       {s && s.total > 0 && (
         <>
-          <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <div className="bg-emerald-500" style={{ width: `${(s.mastered / s.total) * 100}%` }} title="Đã thuộc" />
-            <div className="bg-sky-500" style={{ width: `${(s.learning / s.total) * 100}%` }} title="Đang học" />
+          <div className="flex h-3.5 overflow-hidden rounded-lg border-2 bg-white dark:bg-slate-950">
+            <div className="sk-hatch bg-emerald-500" style={{ width: `${(s.mastered / s.total) * 100}%` }} title="Đã thuộc" />
+            <div className="sk-hatch bg-sky-500" style={{ width: `${(s.learning / s.total) * 100}%` }} title="Đang học" />
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
             <span><i className="mr-1 inline-block size-2 rounded-full bg-emerald-500" />Đã thuộc {Math.round((s.mastered / s.total) * 100)}%</span>
@@ -212,49 +212,49 @@ export default function HomePage() {
         </div>
       )}
 
-      <section className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg sm:p-7">
-        <div className="grid grid-cols-3 gap-3 text-center sm:max-w-md">
-          <div>
+      <section className="sk-tape mt-3 rounded-3xl bg-white p-5 ring-1 sm:p-7 dark:bg-slate-900">
+        <div className="grid grid-cols-3 gap-3 text-center sm:max-w-lg">
+          <div className="rotate-[-2deg] rounded-xl bg-[#ffe9a8] px-1 py-2 ring-1 dark:bg-amber-900/60">
             <div className="text-3xl font-bold tabular-nums">{ov?.due ?? '–'}</div>
-            <div className="text-sm text-indigo-100">cần ôn</div>
+            <div className="text-sm">cần ôn</div>
           </div>
-          <div>
+          <div className="rotate-[1.5deg] rounded-xl bg-[#cfe8ff] px-1 py-2 ring-1 dark:bg-sky-900/60">
             <div className="text-3xl font-bold tabular-nums">{newToday ?? '–'}</div>
-            <div className="text-sm text-indigo-100">câu mới hôm nay</div>
+            <div className="text-sm">câu mới hôm nay</div>
           </div>
-          <div>
+          <div className="rotate-[-1deg] rounded-xl bg-[#ffd6cc] px-1 py-2 ring-1 dark:bg-rose-900/60">
             <div className="text-3xl font-bold tabular-nums">🔥 {ov?.streak ?? 0}</div>
-            <div className="text-sm text-indigo-100">ngày liên tiếp</div>
+            <div className="text-sm">ngày liên tiếp</div>
           </div>
         </div>
         <button
           onClick={() => go(settings.recallByDefault ? 'recall' : 'smart')}
-          className="mt-6 flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-white text-xl font-bold text-indigo-700 shadow transition hover:bg-indigo-50 active:scale-[0.99] sm:w-auto sm:px-12"
+          className="sk-press sk-hatch mt-6 flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-2xl text-white ring-1 hover:bg-indigo-700 sm:w-auto sm:px-12"
         >
-          ▶ Bắt đầu học
+          ✏️ Bắt đầu học
         </button>
-        <p className="mt-3 text-sm text-indigo-100">
+        <p className="mt-3 text-slate-600 dark:text-slate-300">
           Ôn các câu đến hạn trước, sau đó học câu mới. Hôm nay đã làm {ov?.today.count ?? 0} câu
           {ov && ov.today.count > 0 ? `, đúng ${Math.round((ov.today.correct / ov.today.count) * 100)}%` : ''}.
         </p>
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">Phạm vi học</h2>
+        <h2 className="mb-2 text-xl">📌 Phạm vi học</h2>
         <DeckPicker value={scope} onChange={setScope} />
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">Chế độ học</h2>
+        <h2 className="mb-2 text-xl">🧭 Chế độ học</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {MODES.map((m) => (
             <button
               key={m.mode}
               onClick={() => go(m.mode)}
-              className="flex flex-col items-start gap-1 rounded-2xl bg-white p-4 text-left ring-1 ring-slate-200 transition hover:ring-indigo-400 active:scale-[0.99] dark:bg-slate-900 dark:ring-slate-800"
+              className="sk-press flex flex-col items-start gap-1 rounded-2xl bg-white p-4 text-left ring-1 odd:rotate-[-0.6deg] even:rotate-[0.6deg] hover:bg-[#fff8d6] dark:bg-slate-900 dark:hover:bg-slate-800"
             >
-              <span className="text-2xl">{m.icon}</span>
-              <span className="font-semibold">{m.title}</span>
+              <span className="text-3xl">{m.icon}</span>
+              <span className="text-lg">{m.title}</span>
               <span className="text-xs text-slate-500">{m.desc}</span>
             </button>
           ))}
@@ -263,7 +263,7 @@ export default function HomePage() {
 
       <section>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">Bộ đề của bạn</h2>
+          <h2 className="text-xl">📚 Bộ đề của bạn</h2>
           <div className="flex gap-2">
             <Link to="/decks" className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
               Quản lý

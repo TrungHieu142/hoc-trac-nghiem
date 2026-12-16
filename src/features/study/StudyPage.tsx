@@ -183,15 +183,15 @@ export default function StudyPage() {
           <h1 className="text-2xl font-bold">{stats.answered ? 'Hoàn thành lượt học!' : 'Không có câu nào cần học lúc này'}</h1>
           {stats.answered > 0 ? (
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-2xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+              <div className="rounded-2xl bg-white p-3 ring-1 dark:bg-slate-900">
                 <div className="text-2xl font-bold">{stats.done}</div>
                 <div className="text-xs text-slate-500">câu hoàn thành</div>
               </div>
-              <div className="rounded-2xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+              <div className="rounded-2xl bg-white p-3 ring-1 dark:bg-slate-900">
                 <div className="text-2xl font-bold">{stats.answered}</div>
                 <div className="text-xs text-slate-500">lượt trả lời</div>
               </div>
-              <div className="rounded-2xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+              <div className="rounded-2xl bg-white p-3 ring-1 dark:bg-slate-900">
                 <div className={`text-2xl font-bold ${acc >= 80 ? 'text-emerald-600' : acc >= 50 ? 'text-amber-600' : 'text-red-600'}`}>{acc}%</div>
                 <div className="text-xs text-slate-500">trả lời đúng</div>
               </div>
@@ -206,7 +206,7 @@ export default function StudyPage() {
             </p>
           )}
           {stats.confidentWrong > 0 && (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <p className="rounded-xl border-2 border-dashed bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
               ⚠ Có {stats.confidentWrong} câu bạn chắc chắn nhưng trả lời sai. Những câu này sẽ được ưu tiên trong lần ôn tới.
             </p>
           )}
@@ -228,7 +228,7 @@ export default function StudyPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-3 pb-28">
       <header className="flex items-center gap-3">
-        <Link to="/" className="grid size-10 place-items-center rounded-xl text-2xl text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Thoát">
+        <Link to="/" className="sk-press grid size-10 place-items-center rounded-lg text-2xl ring-1 hover:bg-[#ffd6d6] dark:hover:bg-red-950" aria-label="Thoát">
           ×
         </Link>
         <div className="flex-1">
@@ -275,7 +275,7 @@ export default function StudyPage() {
         {result && (
           <div className="animate-pop mt-4 space-y-3">
             <div
-              className={`rounded-2xl p-4 ${result.correct ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100'}`}
+              className={`animate-pop rounded-2xl border-2 border-dashed p-4 ${result.correct ? 'rotate-[-0.5deg] bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'rotate-[0.5deg] bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100'}`}
             >
               <div className="text-lg font-bold">{result.correct ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
               {!result.correct && result.confidence === 'sure' && (
@@ -293,7 +293,7 @@ export default function StudyPage() {
               </p>
             </div>
             {q.explanation && (
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+              <div className="rounded-2xl bg-white p-4 ring-1 dark:bg-slate-900">
                 <div className="mb-1 text-sm font-semibold text-slate-500">💡 Giải thích</div>
                 <Markdown src={q.explanation} />
               </div>
@@ -303,7 +303,7 @@ export default function StudyPage() {
       </main>
 
       {result && (
-        <div className="safe-bottom fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 p-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+        <div className="safe-bottom fixed inset-x-0 bottom-0 border-t-2 bg-slate-50/95 p-3 backdrop-blur dark:bg-slate-950/95">
           <div className="mx-auto max-w-2xl">
             <Button variant={result.correct ? 'success' : 'primary'} size="lg" className="w-full" onClick={next}>
               Câu tiếp theo <kbd className="rounded bg-white/20 px-1.5 text-sm">Enter</kbd>
@@ -316,7 +316,7 @@ export default function StudyPage() {
         Phím tắt: 1–9 / A–D chọn · Enter / → câu tiếp · Space hiện lựa chọn · Z hoàn tác · E sửa · F gắn sao · Esc thoát
       </p>
 
-      {toast && <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-[#fff1b0] px-4 py-2 text-slate-900 ring-1">{toast}</div>}
 
       <QuestionEditor
         q={editing}
