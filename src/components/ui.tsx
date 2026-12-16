@@ -2,6 +2,7 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 're
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { renderMarkdown } from '../lib/markdown';
+import { PencilLine, X } from 'lucide-react';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 
@@ -71,7 +72,7 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-xl">{title}</h2>
           <button onClick={onClose} className="sk-press grid size-9 shrink-0 place-items-center rounded-lg text-2xl ring-1 hover:bg-[#ffd6d6] dark:hover:bg-red-950" aria-label="Đóng">
-            ×
+            <X className="size-5" />
           </button>
         </div>
         {children}
@@ -150,7 +151,7 @@ export function Chip({ active, onClick, children, color }: { active: boolean; on
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border-2 border-dashed p-8 text-center text-slate-600 dark:text-slate-300">✏️ {children}</div>;
+  return <div className="rounded-2xl border-2 border-dashed p-8 text-center text-slate-600 dark:text-slate-300"><PencilLine className="mr-1" /> {children}</div>;
 }
 
 export function Stat({ label, value, accent }: { label: string; value: ReactNode; accent?: string }) {

@@ -4,6 +4,7 @@ import { db, getMeta } from '../../db/db';
 import { useSettings, DEFAULT_SETTINGS, type Settings } from '../../lib/settings';
 import { exportAll, isBackupFile, requestPersist, restoreBackup } from '../../lib/backup';
 import { Button, Card, Field, inputCls, Toggle } from '../../components/ui';
+import { Download, Upload } from 'lucide-react';
 
 function NumberField({ label, hint, value, min, max, step = 1, onChange }: { label: string; hint?: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
   return (
@@ -62,9 +63,9 @@ export default function SettingsPage() {
         return;
       }
       const r = await restoreBackup(data, mode, setMsg);
-      setMsg(`✅ Khôi phục xong: ${r.decks} bộ đề, ${r.questions.toLocaleString('vi')} câu hỏi ${mode === 'merge' ? 'mới' : ''}.`);
+      setMsg(`Khôi phục xong: ${r.decks} bộ đề, ${r.questions.toLocaleString('vi')} câu hỏi ${mode === 'merge' ? 'mới' : ''}.`);
     } catch (e) {
-      setMsg(`❌ ${(e as Error).message}`);
+      setMsg(`Lỗi: ${(e as Error).message}`);
     } finally {
       setBusy(false);
     }
@@ -120,7 +121,7 @@ export default function SettingsPage() {
         </p>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" disabled={busy} onClick={() => exportAll()}>
-            ⬇ Xuất toàn bộ (câu hỏi + tiến độ)
+            <Download /> Xuất toàn bộ (câu hỏi + tiến độ)
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
@@ -129,7 +130,7 @@ export default function SettingsPage() {
             <option value="replace">Thay thế toàn bộ</option>
           </select>
           <Button disabled={busy} onClick={() => fileRef.current?.click()}>
-            ⬆ Khôi phục từ file .json
+            <Upload /> Khôi phục từ file .json
           </Button>
           <input
             ref={fileRef}
@@ -144,7 +145,7 @@ export default function SettingsPage() {
           />
         </div>
         {msg && <p className="text-sm">{msg}</p>}
-        <p className="text-xs text-slate-500">Muốn chia sẻ một bộ đề cho bạn bè (không kèm tiến độ)? Vào mục Bộ đề → ⬇ Excel / JSON.</p>
+        <p className="text-xs text-slate-500">Muốn chia sẻ một bộ đề cho bạn bè (không kèm tiến độ)? Vào mục Bộ đề, bấm nút tải Excel / JSON.</p>
       </Card>
 
       <Card className="space-y-2">

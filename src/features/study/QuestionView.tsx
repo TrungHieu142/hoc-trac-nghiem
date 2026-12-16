@@ -3,6 +3,7 @@ import type { Confidence, Question } from '../../types';
 import { Button, Markdown } from '../../components/ui';
 import { LETTERS } from '../../lib/parser/normalize';
 import { shuffle } from '../../db/repo';
+import { Brain, Check } from 'lucide-react';
 
 /** Xáo thứ tự lựa chọn, giữ nguyên vị trí các lựa chọn "cố định" */
 export function shuffledOrder(q: Question, enabled: boolean): number[] {
@@ -176,7 +177,7 @@ export function QuestionView({
 
       {!revealed ? (
         <div className="space-y-3 rounded-2xl border-2 border-dashed bg-[#fff8d6] p-6 text-center dark:bg-amber-950/30">
-          <p className="text-slate-600 dark:text-slate-300">🧠 Hãy tự nghĩ ra đáp án trước khi xem các lựa chọn.</p>
+          <p className="text-slate-600 dark:text-slate-300"><Brain className="mr-1" /> Hãy tự nghĩ ra đáp án trước khi xem các lựa chọn.</p>
           <Button variant="primary" size="lg" onClick={() => setRevealed(true)}>
             Hiện lựa chọn <kbd className="ml-1 rounded bg-white/20 px-1.5 text-sm">Space</kbd>
           </Button>
@@ -210,7 +211,7 @@ export function QuestionView({
                           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  {multi && !answered ? (isSel ? '✓' : LETTERS[pos]) : LETTERS[pos]}
+                  {multi && !answered ? (isSel ? <Check className="size-4" /> : LETTERS[pos]) : LETTERS[pos]}
                 </span>
                 <span className="pt-1">
                   <Markdown inline src={q.options[orig].text} />

@@ -73,6 +73,18 @@
   --hl-soft: rgb(181 139 0 / 0.45);
 }
 
+/* Lucide icons: cỡ theo chữ, nét dày hợp với phong cách vẽ tay (utility size-* vẫn ghi đè được) */
+@layer base {
+  svg.lucide {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+    vertical-align: -0.2em;
+    stroke-width: 2.25;
+  }
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   font-size: 100%;

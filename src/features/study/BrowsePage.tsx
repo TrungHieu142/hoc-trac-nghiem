@@ -5,6 +5,7 @@ import { db } from '../../db/db';
 import { Button, Card, DeckPicker, Markdown } from '../../components/ui';
 import { LETTERS } from '../../lib/parser/normalize';
 import type { Question } from '../../types';
+import { BookOpenText, Check, ChevronLeft, ChevronRight, Lightbulb, X } from 'lucide-react';
 
 const PAGE = 30;
 
@@ -20,7 +21,7 @@ function BrowseItem({ q, n, hide }: { q: Question; n: number; hide: boolean }) {
       <ul className="space-y-1 pl-6 text-sm">
         {q.options.map((o, i) => (
           <li key={i} className={visible && q.correct.includes(i) ? 'font-semibold text-emerald-700 dark:text-emerald-400' : ''}>
-            {LETTERS[i]}. <Markdown inline src={o.text} /> {visible && q.correct.includes(i) && '✓'}
+            {LETTERS[i]}. <Markdown inline src={o.text} /> {visible && q.correct.includes(i) && <Check className="text-emerald-600" />}
           </li>
         ))}
       </ul>
@@ -31,7 +32,7 @@ function BrowseItem({ q, n, hide }: { q: Question; n: number; hide: boolean }) {
       )}
       {visible && q.explanation && (
         <p className="pl-6 text-sm text-slate-500">
-          💡 <Markdown inline src={q.explanation} />
+          <Lightbulb className="mr-1" /> <Markdown inline src={q.explanation} />
         </p>
       )}
     </Card>
@@ -60,9 +61,9 @@ export default function BrowsePage() {
     <div className="mx-auto max-w-3xl space-y-4 p-4">
       <div className="flex items-center gap-3">
         <Link to="/" className="grid size-10 place-items-center rounded-xl text-2xl text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
-          ×
+          <X className="size-6" />
         </Link>
-        <h1 className="flex-1 text-2xl font-bold">📖 Duyệt nhanh</h1>
+        <h1 className="flex-1 text-2xl font-bold"><BookOpenText className="mr-1.5" />Duyệt nhanh</h1>
         <Button size="sm" onClick={() => setHide(!hide)}>
           {hide ? 'Hiện đáp án' : 'Ẩn đáp án'}
         </Button>
@@ -74,13 +75,13 @@ export default function BrowsePage() {
       </div>
       <div className="flex items-center justify-center gap-3 pb-8">
         <Button size="sm" disabled={page === 0} onClick={() => { setPage(page - 1); scrollTo(0, 0); }}>
-          ← Trước
+          <ChevronLeft /> Trước
         </Button>
         <span className="text-sm">
           Trang {page + 1}/{pages}
         </span>
         <Button size="sm" disabled={page >= pages - 1} onClick={() => { setPage(page + 1); scrollTo(0, 0); }}>
-          Sau →
+          Sau <ChevronRight />
         </Button>
       </div>
     </div>

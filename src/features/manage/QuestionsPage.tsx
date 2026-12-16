@@ -9,6 +9,7 @@ import type { Question, ReviewState } from '../../types';
 import { Button, Empty, inputCls } from '../../components/ui';
 import { QuestionEditor } from '../../components/QuestionEditor';
 import { queryQuestionIds, STATUS_LABEL, type QuestionFilter, type StatusFilter } from './query';
+import { ChevronLeft, ChevronRight, Flag, RotateCcw, Search, Star, Trash2 } from 'lucide-react';
 
 const PAGE = 1000;
 
@@ -132,7 +133,10 @@ export default function QuestionsPage() {
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <input className={inputCls} placeholder="🔍 Tìm (không cần dấu)..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-500" />
+          <input className={`${inputCls} pl-10`} placeholder="Tìm (không cần dấu)..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+        </div>
         <select className={inputCls} value={filter.deckId} onChange={(e) => setFilter({ ...filter, deckId: e.target.value === 'all' ? 'all' : Number(e.target.value) })}>
           <option value="all">Tất cả bộ đề</option>
           {decks.map((d) => (
@@ -187,13 +191,13 @@ export default function QuestionsPage() {
             Chuyển
           </Button>
           <Button size="sm" disabled={busy} onClick={() => bulk(() => Promise.all(sel.map((id) => updateQuestion(id, { starred: 1 }))))}>
-            ⭐ Gắn sao
+            <Star /> Gắn sao
           </Button>
           <Button size="sm" disabled={busy} onClick={() => confirm(`Đặt lại tiến độ học của ${sel.length} câu?`) && bulk(() => resetProgress({ ids: sel }))}>
-            ↺ Đặt lại tiến độ
+            <RotateCcw /> Đặt lại tiến độ
           </Button>
           <Button size="sm" variant="danger" disabled={busy} onClick={() => confirm(`Xóa vĩnh viễn ${sel.length} câu hỏi? Không thể hoàn tác.`) && bulk(() => deleteQuestions(sel))}>
-            🗑 Xóa
+            <Trash2 /> Xóa
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
             Bỏ chọn
@@ -241,8 +245,8 @@ export default function QuestionsPage() {
                         <i className="size-2 rounded-full" style={{ background: deckMap.get(r.q.deckId)?.color }} />
                         {deckMap.get(r.q.deckId)?.name}
                       </span>
-                      {r.q.starred ? <span>⭐</span> : null}
-                      {r.q.flagged ? <span className="text-red-600">🚩 sai đề</span> : null}
+                      {r.q.starred ? <Star className="fill-amber-400 text-amber-600" /> : null}
+                      {r.q.flagged ? <span className="inline-flex items-center gap-1 text-red-600"><Flag className="size-4 fill-red-500" /> sai đề</span> : null}
                       {r.s && r.s.wrongCount > 0 && <span className="text-red-500">sai {r.s.wrongCount} lần</span>}
                       {r.q.tags.map((t) => (
                         <span key={t} className="rounded bg-slate-100 px-1.5 dark:bg-slate-800">
@@ -261,13 +265,13 @@ export default function QuestionsPage() {
       {pages > 1 && (
         <div className="flex items-center justify-center gap-3 pb-4">
           <Button size="sm" disabled={page === 0} onClick={() => { setPage(page - 1); scrollTo(0, 0); }}>
-            ← Trước
+            <ChevronLeft /> Trước
           </Button>
           <span className="text-sm">
             Trang {page + 1}/{pages}
           </span>
           <Button size="sm" disabled={page >= pages - 1} onClick={() => { setPage(page + 1); scrollTo(0, 0); }}>
-            Sau →
+            Sau <ChevronRight />
           </Button>
         </div>
       )}

@@ -10,6 +10,7 @@ import { downloadText, downloadXlsx, readImportFile, SAMPLE_SHEET, SAMPLE_TEXT }
 import { LETTERS, makeNormText } from '../../lib/parser/normalize';
 import { isBackupFile } from '../../lib/backup';
 import { BUILTIN_DECKS, installBuiltinDeck, installedDeckId, type BuiltinDeck } from '../../lib/library';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleCheck, Download, FileUp, Library, Lightbulb, Save, TriangleAlert, X } from 'lucide-react';
 
 const ROLE_LABEL: Record<ColumnRole, string> = {
   question: 'Câu hỏi',
@@ -127,12 +128,12 @@ function PreviewItem({
           <ul className="mt-2 space-y-1 text-sm">
             {q.options.map((o, i) => (
               <li key={i} className={q.correct.includes(i) ? 'font-semibold text-emerald-700 dark:text-emerald-400' : ''}>
-                {LETTERS[i]}. <Markdown inline src={o.text} /> {q.correct.includes(i) && '✓'} {o.fixed && <span className="text-xs text-slate-400">(cố định)</span>}
+                {LETTERS[i]}. <Markdown inline src={o.text} /> {q.correct.includes(i) && <Check className="text-emerald-600" />} {o.fixed && <span className="text-xs text-slate-400">(cố định)</span>}
               </li>
             ))}
           </ul>
-          {q.explanation && <p className="mt-1 text-sm text-slate-500">💡 {q.explanation}</p>}
-          {bad && <p className="mt-2 text-sm font-medium text-red-600">⚠ {q.errors.join(' · ')}</p>}
+          {q.explanation && <p className="mt-1 text-sm text-slate-500"><Lightbulb className="mr-1" /> {q.explanation}</p>}
+          {bad && <p className="mt-2 text-sm font-medium text-red-600"><TriangleAlert className="mr-1" /> {q.errors.join(' · ')}</p>}
           {dup && <p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-400">⧉ {dup}</p>}
         </>
       )}
@@ -161,7 +162,7 @@ function BuiltinLibrary() {
   };
   return (
     <Card className="space-y-3">
-      <h2 className="font-semibold">📚 Thư viện bộ đề có sẵn</h2>
+      <h2 className="font-semibold"><Library className="mr-1.5" />Thư viện bộ đề có sẵn</h2>
       {BUILTIN_DECKS.map((d) => (
         <div key={d.id} className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -173,7 +174,7 @@ function BuiltinLibrary() {
           </div>
           {installed?.[d.id] != null ? (
             <Link to="/" className="text-sm font-semibold text-emerald-600">
-              ✓ Đã có trong máy – học ngay →
+              <Check /> Đã có trong máy – học ngay <ArrowRight />
             </Link>
           ) : (
             <Button size="sm" variant="primary" disabled={busy === d.id} onClick={() => add(d)}>
@@ -323,20 +324,20 @@ export default function ImportPage() {
         </div>
         <div className="flex gap-2">
           <Button size="sm" onClick={() => downloadText(SAMPLE_TEXT, 'mau-cau-hoi.txt')}>
-            ⬇ Mẫu văn bản
+            <Download /> Mẫu văn bản
           </Button>
           <Button size="sm" onClick={() => downloadXlsx(SAMPLE_SHEET, 'mau-cau-hoi.xlsx')}>
-            ⬇ Mẫu Excel
+            <Download /> Mẫu Excel
           </Button>
         </div>
       </div>
 
       {result && (
         <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:ring-emerald-900">
-          ✅ Đã thêm <b>{result.added}</b> câu{result.updated ? `, cập nhật ${result.updated}` : ''}
+          <CircleCheck className="mr-1" /> Đã thêm <b>{result.added}</b> câu{result.updated ? `, cập nhật ${result.updated}` : ''}
           {result.skipped ? `, bỏ qua ${result.skipped} câu trùng` : ''}.{' '}
           <Link to="/" className="font-semibold underline">
-            Bắt đầu học →
+            Bắt đầu học <ArrowRight />
           </Link>
         </div>
       )}
@@ -365,7 +366,7 @@ export default function ImportPage() {
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary" onClick={() => fileRef.current?.click()}>
-            📄 Chọn file
+            <FileUp /> Chọn file
           </Button>
           <input
             ref={fileRef}
@@ -381,7 +382,7 @@ export default function ImportPage() {
           <span className="text-sm text-slate-500">hoặc dán văn bản bên dưới</span>
           {rows && (
             <Button size="sm" variant="ghost" onClick={() => { setRows(null); setMapping(null); setItems([]); }}>
-              ✕ Bỏ file bảng tính
+              <X /> Bỏ file bảng tính
             </Button>
           )}
         </div>
@@ -460,7 +461,7 @@ export default function ImportPage() {
                 </select>
               )}
               <Button variant="primary" disabled={!counts.ok || !!progress} onClick={save}>
-                💾 Lưu {counts.ok.toLocaleString('vi')} câu hợp lệ
+                <Save /> Lưu {counts.ok.toLocaleString('vi')} câu hợp lệ
               </Button>
               {counts.err > 0 && <span className="text-sm text-red-600">{counts.err} câu lỗi sẽ không được lưu — hãy sửa hoặc xóa.</span>}
             </div>
@@ -489,13 +490,13 @@ export default function ImportPage() {
           {pages > 1 && (
             <div className="flex items-center justify-center gap-3">
               <Button size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                ← Trước
+                <ChevronLeft /> Trước
               </Button>
               <span className="text-sm">
                 Trang {page + 1}/{pages}
               </span>
               <Button size="sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
-                Sau →
+                Sau <ChevronRight />
               </Button>
             </div>
           )}

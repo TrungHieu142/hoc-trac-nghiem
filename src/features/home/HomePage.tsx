@@ -8,15 +8,16 @@ import { addDays, formatDay, previewPlan } from '../../lib/plan';
 import { exportAll, needsBackupReminder } from '../../lib/backup';
 import { useSettings } from '../../lib/settings';
 import type { Deck, StudyMode } from '../../types';
+import { BookOpenText, Brain, CalendarDays, CircleCheck, Compass, Flame, Layers, Library, PartyPopper, PencilLine, Repeat, Save, Shuffle, Sprout, Target, Timer, type LucideIcon } from 'lucide-react';
 
-const MODES: { mode: StudyMode | 'exam' | 'browse'; title: string; desc: string; icon: string }[] = [
-  { mode: 'learn', title: 'Học mới', desc: 'Từng nhóm nhỏ, đúng 2 lần liên tiếp mới tính là thuộc', icon: '🌱' },
-  { mode: 'review', title: 'Ôn tập hôm nay', desc: 'Các câu đến hạn theo lịch lặp lại ngắt quãng', icon: '🔁' },
-  { mode: 'recall', title: 'Nghĩ trước', desc: 'Ẩn lựa chọn, tự nhớ đáp án rồi mới xem', icon: '🧠' },
-  { mode: 'wrong', title: 'Ôn câu sai', desc: 'Tập trung vào các câu hay sai nhất', icon: '🎯' },
-  { mode: 'interleave', title: 'Ôn xen kẽ', desc: 'Trộn câu từ nhiều bộ đề để phân biệt tốt hơn', icon: '🔀' },
-  { mode: 'exam', title: 'Thi thử', desc: 'Bấm giờ, bốc đề ngẫu nhiên, chấm điểm', icon: '⏱️' },
-  { mode: 'browse', title: 'Duyệt nhanh', desc: 'Lướt xem câu hỏi kèm đáp án', icon: '📖' },
+const MODES: { mode: StudyMode | 'exam' | 'browse'; title: string; desc: string; icon: LucideIcon }[] = [
+  { mode: 'learn', title: 'Học mới', desc: 'Từng nhóm nhỏ, đúng 2 lần liên tiếp mới tính là thuộc', icon: Sprout },
+  { mode: 'review', title: 'Ôn tập hôm nay', desc: 'Các câu đến hạn theo lịch lặp lại ngắt quãng', icon: Repeat },
+  { mode: 'recall', title: 'Nghĩ trước', desc: 'Ẩn lựa chọn, tự nhớ đáp án rồi mới xem', icon: Brain },
+  { mode: 'wrong', title: 'Ôn câu sai', desc: 'Tập trung vào các câu hay sai nhất', icon: Target },
+  { mode: 'interleave', title: 'Ôn xen kẽ', desc: 'Trộn câu từ nhiều bộ đề để phân biệt tốt hơn', icon: Shuffle },
+  { mode: 'exam', title: 'Thi thử', desc: 'Bấm giờ, bốc đề ngẫu nhiên, chấm điểm', icon: Timer },
+  { mode: 'browse', title: 'Duyệt nhanh', desc: 'Lướt xem câu hỏi kèm đáp án', icon: BookOpenText },
 ];
 
 const SCOPE_KEY = 'htn-scope';
@@ -50,7 +51,7 @@ function PlanModal({ deck, untouched, onClose }: { deck: Deck; untouched: number
         </div>
         <div className="rounded-2xl bg-indigo-50 p-4 dark:bg-indigo-950/50">
           {untouched === 0 ? (
-            <p>Bạn đã học hết các câu của bộ đề này rồi 🎉</p>
+            <p>Bạn đã học hết các câu của bộ đề này rồi <PartyPopper className="inline text-amber-600" /></p>
           ) : (
             <>
               <div className="text-3xl font-bold text-indigo-700 tabular-nums dark:text-indigo-300">
@@ -98,13 +99,13 @@ function PlanLine({ deck, onEdit }: { deck: Deck; onEdit: () => void }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <span className="font-medium">
-          📅{' '}
+          <CalendarDays className="mr-1" />
           {q.overdue
             ? <span className="text-red-600">Đã quá hạn {formatDay(deck.plan.endDay)}</span>
             : q.reviewPhase
               ? 'Giai đoạn ôn tổng'
               : `Hôm nay: ${q.introducedToday}/${q.perDay} câu mới`}
-          {doneToday && ' ✅'}
+          {doneToday && <CircleCheck className="ml-1 text-emerald-600" />}
         </span>
         <span className="text-xs text-slate-500">
           {q.overdue ? '' : `còn ${q.daysLeft} ngày · hạn ${formatDay(deck.plan.endDay)}`}
@@ -139,7 +140,7 @@ function DeckRow({ deck, onStudy }: { deck: Deck; onStudy: () => void }) {
         </div>
         <div className="flex shrink-0 gap-2">
           <Button size="sm" onClick={() => setPlanOpen(true)} title="Đặt số ngày học hết bộ đề">
-            📅 {deck.plan ? 'Kế hoạch' : 'Đặt hạn'}
+            <CalendarDays /> {deck.plan ? 'Kế hoạch' : 'Đặt hạn'}
           </Button>
           <Button size="sm" variant="primary" onClick={onStudy}>
             Học
@@ -200,7 +201,7 @@ export default function HomePage() {
     <div className="space-y-6">
       {remind && (
         <div className="flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-200 sm:flex-row sm:items-center sm:justify-between dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-900">
-          <span>💾 Đã hơn 7 ngày bạn chưa sao lưu. Dữ liệu chỉ nằm trên trình duyệt này — hãy xuất file để không bị mất.</span>
+          <span><Save className="mr-1" /> Đã hơn 7 ngày bạn chưa sao lưu. Dữ liệu chỉ nằm trên trình duyệt này — hãy xuất file để không bị mất.</span>
           <div className="flex gap-2">
             <Button size="sm" variant="primary" onClick={() => exportAll().then(() => setRemind(false))}>
               Sao lưu ngay
@@ -223,7 +224,7 @@ export default function HomePage() {
             <div className="text-sm">câu mới hôm nay</div>
           </div>
           <div className="rotate-[-1deg] rounded-xl bg-[#ffd6cc] px-1 py-2 ring-1 dark:bg-rose-900/60">
-            <div className="text-3xl font-bold tabular-nums">🔥 {ov?.streak ?? 0}</div>
+            <div className="text-3xl font-bold tabular-nums"><Flame className="text-orange-600" /> {ov?.streak ?? 0}</div>
             <div className="text-sm">ngày liên tiếp</div>
           </div>
         </div>
@@ -231,7 +232,7 @@ export default function HomePage() {
           onClick={() => go(settings.recallByDefault ? 'recall' : 'smart')}
           className="sk-press sk-hatch mt-6 flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-2xl text-white ring-1 hover:bg-indigo-700 sm:w-auto sm:px-12"
         >
-          ✏️ Bắt đầu học
+          <PencilLine className="size-6" /> Bắt đầu học
         </button>
         <p className="mt-3 text-slate-600 dark:text-slate-300">
           Ôn các câu đến hạn trước, sau đó học câu mới. Hôm nay đã làm {ov?.today.count ?? 0} câu
@@ -240,20 +241,20 @@ export default function HomePage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl">📌 Phạm vi học</h2>
+        <h2 className="mb-2 text-xl"><Layers className="mr-1.5" />Phạm vi học</h2>
         <DeckPicker value={scope} onChange={setScope} />
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl">🧭 Chế độ học</h2>
+        <h2 className="mb-2 text-xl"><Compass className="mr-1.5" />Chế độ học</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {MODES.map((m) => (
             <button
               key={m.mode}
               onClick={() => go(m.mode)}
-              className="sk-press flex flex-col items-start gap-1 rounded-2xl bg-white p-4 text-left ring-1 odd:rotate-[-0.6deg] even:rotate-[0.6deg] hover:bg-[#fff8d6] dark:bg-slate-900 dark:hover:bg-slate-800"
+              className="group sk-press flex flex-col items-start gap-1 rounded-2xl bg-white p-4 text-left ring-1 odd:rotate-[-0.6deg] even:rotate-[0.6deg] hover:bg-[#fff8d6] dark:bg-slate-900 dark:hover:bg-slate-800"
             >
-              <span className="text-3xl">{m.icon}</span>
+              <span className="grid size-11 place-items-center rounded-lg border-2 bg-[#fff1b0] text-slate-900 group-odd:rotate-3 group-even:-rotate-3 dark:bg-amber-900/60 dark:text-slate-100"><m.icon className="size-6" /></span>
               <span className="text-lg">{m.title}</span>
               <span className="text-xs text-slate-500">{m.desc}</span>
             </button>
@@ -263,7 +264,7 @@ export default function HomePage() {
 
       <section>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-xl">📚 Bộ đề của bạn</h2>
+          <h2 className="text-xl"><Library className="mr-1.5" />Bộ đề của bạn</h2>
           <div className="flex gap-2">
             <Link to="/decks" className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
               Quản lý

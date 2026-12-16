@@ -7,6 +7,7 @@ import { getDeckStats, getStreak } from '../../db/repo';
 import { FAR_FUTURE } from '../../lib/constants';
 import { Button, Card, Empty, Stat } from '../../components/ui';
 import { BarChart, Heatmap, LineChart } from './charts';
+import { Flame, Target, TriangleAlert } from 'lucide-react';
 
 function useDark() {
   const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
@@ -98,7 +99,7 @@ export default function StatsPage() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">Thống kê</h1>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Chuỗi ngày học" value={`🔥 ${data.streak}`} />
+        <Stat label="Chuỗi ngày học" value={<span className="inline-flex items-center gap-1"><Flame className="text-orange-600" />{data.streak}</span>} />
         <Stat label="Lượt trả lời" value={data.totals.count.toLocaleString('vi')} />
         <Stat label="Tỉ lệ đúng" value={`${acc}%`} />
         <Stat label="Thời gian học" value={`${Math.round(data.totals.ms / 60000)} phút`} />
@@ -184,7 +185,7 @@ export default function StatsPage() {
                 nav('/study?mode=ids');
               }}
             >
-              🎯 Ôn các câu này
+              <Target /> Ôn các câu này
             </Button>
           )}
         </div>
@@ -198,7 +199,7 @@ export default function StatsPage() {
                 <span className="line-clamp-2 flex-1">{q!.text}</span>
                 <span className="shrink-0 text-sm font-semibold text-red-600">
                   sai {s.wrongCount}
-                  {s.confidentWrong ? ' ⚠' : ''}
+                  {s.confidentWrong ? <TriangleAlert className="ml-1 text-amber-600" /> : null}
                 </span>
               </li>
             ))}

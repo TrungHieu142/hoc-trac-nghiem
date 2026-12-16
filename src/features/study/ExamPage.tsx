@@ -7,6 +7,7 @@ import type { Question } from '../../types';
 import { Button, Card, DeckPicker, Field, inputCls, Markdown, Toggle } from '../../components/ui';
 import { LETTERS } from '../../lib/parser/normalize';
 import { isCorrectSelection, QuestionView, shuffledOrder } from './QuestionView';
+import { Check, ChevronLeft, ChevronRight, Lightbulb, Target, Timer, X } from 'lucide-react';
 
 type Phase = 'setup' | 'running' | 'done';
 
@@ -93,9 +94,9 @@ export default function ExamPage() {
       <div className="mx-auto max-w-xl space-y-5 p-4">
         <div className="flex items-center gap-3">
           <Link to="/" className="grid size-10 place-items-center rounded-xl text-2xl text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
-            ×
+            <X className="size-6" />
           </Link>
-          <h1 className="text-2xl font-bold">⏱️ Thi thử</h1>
+          <h1 className="text-2xl font-bold"><Timer className="mr-1.5" />Thi thử</h1>
         </div>
         <Card className="space-y-4">
           <div>
@@ -145,7 +146,7 @@ export default function ExamPage() {
                   nav('/study?mode=ids');
                 }}
               >
-                🎯 Ôn lại {result.wrong.length} câu sai này
+                <Target /> Ôn lại {result.wrong.length} câu sai này
               </Button>
             )}
             <Button onClick={() => setPhase('setup')}>Thi lại</Button>
@@ -172,14 +173,14 @@ export default function ExamPage() {
                           : 'text-slate-500'
                     }
                   >
-                    {LETTERS[pos]}. <Markdown inline src={q.options[i].text} /> {q.correct.includes(i) ? '✓' : sel.includes(i) ? '✗' : ''}
+                    {LETTERS[pos]}. <Markdown inline src={q.options[i].text} /> {q.correct.includes(i) ? <Check className="text-emerald-600" /> : sel.includes(i) ? <X className="text-red-600" /> : null}
                   </li>
                 ))}
               </ul>
               {!sel.length && <p className="text-sm text-amber-600">Bỏ trống</p>}
               {q.explanation && (
                 <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
-                  💡 <Markdown inline src={q.explanation} />
+                  <Lightbulb className="mr-1" /> <Markdown inline src={q.explanation} />
                 </div>
               )}
             </Card>
@@ -198,7 +199,7 @@ export default function ExamPage() {
           Câu {idx + 1}/{qs.length}
         </span>
         <span className={`rounded-lg px-3 py-1 font-mono text-lg font-bold tabular-nums ${left < 60 ? 'bg-red-100 text-red-700 dark:bg-red-950' : 'bg-slate-200 dark:bg-slate-800'}`}>
-          ⏱ {fmt(Math.max(0, left))}
+          <Timer className="mr-1" /> {fmt(Math.max(0, left))}
         </span>
         <Button
           variant="primary"
@@ -228,10 +229,10 @@ export default function ExamPage() {
         />
         <div className="mt-4 flex justify-between gap-2">
           <Button disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
-            ← Câu trước
+            <ChevronLeft /> Câu trước
           </Button>
           <Button variant="primary" disabled={idx === qs.length - 1} onClick={() => setIdx(idx + 1)}>
-            Câu sau →
+            Câu sau <ChevronRight />
           </Button>
         </div>
       </div>

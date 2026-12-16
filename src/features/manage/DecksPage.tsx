@@ -6,6 +6,7 @@ import { createDeck, DECK_COLORS, deleteDeck, getDeckStats, mergeDecks, resetPro
 import { exportDeck } from '../../lib/backup';
 import type { Deck } from '../../types';
 import { Button, Card, Field, inputCls, Modal } from '../../components/ui';
+import { Download, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 
 function DeckCard({ deck, decks, onEdit }: { deck: Deck; decks: Deck[]; onEdit: () => void }) {
   const nav = useNavigate();
@@ -29,7 +30,7 @@ function DeckCard({ deck, decks, onEdit }: { deck: Deck; decks: Deck[]; onEdit: 
           {deck.description && <p className="text-sm text-slate-500">{deck.description}</p>}
         </div>
         <Button size="sm" variant="ghost" onClick={onEdit}>
-          ✏️ Sửa
+          <Pencil /> Sửa
         </Button>
       </div>
       {s && (
@@ -54,17 +55,17 @@ function DeckCard({ deck, decks, onEdit }: { deck: Deck; decks: Deck[]; onEdit: 
           Học
         </Button>
         <Button size="sm" disabled={busy} onClick={() => run(() => exportDeck(deck.id!, 'xlsx'))}>
-          ⬇ Excel
+          <Download /> Excel
         </Button>
         <Button size="sm" disabled={busy} onClick={() => run(() => exportDeck(deck.id!, 'json'))}>
-          ⬇ JSON
+          <Download /> JSON
         </Button>
         <Button
           size="sm"
           disabled={busy}
           onClick={() => confirm(`Đặt lại toàn bộ tiến độ học của "${deck.name}"?`) && run(() => resetProgress({ deckId: deck.id! }))}
         >
-          ↺ Đặt lại tiến độ
+          <RotateCcw /> Đặt lại tiến độ
         </Button>
         <Button
           size="sm"
@@ -72,7 +73,7 @@ function DeckCard({ deck, decks, onEdit }: { deck: Deck; decks: Deck[]; onEdit: 
           disabled={busy}
           onClick={() => confirm(`Xóa vĩnh viễn bộ đề "${deck.name}" và ${s?.total ?? 0} câu hỏi? Không thể hoàn tác.`) && run(() => deleteDeck(deck.id!))}
         >
-          🗑 Xóa
+          <Trash2 /> Xóa
         </Button>
       </div>
       {decks.length > 1 && (

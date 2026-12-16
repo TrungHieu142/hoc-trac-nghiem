@@ -9,6 +9,7 @@ import type { Question, ReviewState, StudyMode } from '../../types';
 import { Button, Markdown, ProgressBar } from '../../components/ui';
 import { QuestionEditor } from '../../components/QuestionEditor';
 import { QuestionView, type AnswerResult } from './QuestionView';
+import { Brain, CircleCheck, CircleX, Coffee, Flag, Lightbulb, PartyPopper, Pencil, Star, TriangleAlert, Undo2, X } from 'lucide-react';
 
 const TITLES: Record<string, string> = {
   smart: 'Học hôm nay',
@@ -133,7 +134,7 @@ export default function StudyPage() {
     const starred = q.starred ? 0 : 1;
     await updateQuestion(q.id!, { starred });
     setCache((c) => new Map(c).set(q.id!, { ...q, starred }));
-    flash(starred ? '⭐ Đã gắn sao' : 'Đã bỏ sao');
+    flash(starred ? 'Đã gắn sao' : 'Đã bỏ sao');
   }
 
   async function toggleFlag() {
@@ -141,7 +142,7 @@ export default function StudyPage() {
     const flagged = q.flagged ? 0 : 1;
     await updateQuestion(q.id!, { flagged });
     setCache((c) => new Map(c).set(q.id!, { ...q, flagged }));
-    flash(flagged ? '🚩 Đã báo câu sai đề — lọc trong mục Câu hỏi' : 'Đã gỡ báo lỗi');
+    flash(flagged ? 'Đã báo câu sai đề — lọc trong mục Câu hỏi' : 'Đã gỡ báo lỗi');
   }
 
   // Tự chuyển câu khi trả lời đúng
@@ -179,7 +180,7 @@ export default function StudyPage() {
     return (
       <div className="mx-auto grid min-h-dvh max-w-lg place-items-center p-4">
         <div className="w-full space-y-5 text-center">
-          <div className="text-6xl">{stats.answered ? '🎉' : '☕'}</div>
+          <div className="flex justify-center">{stats.answered ? <PartyPopper className="size-16 -rotate-6 text-amber-600" /> : <Coffee className="size-16 rotate-3 text-slate-500" />}</div>
           <h1 className="text-2xl font-bold">{stats.answered ? 'Hoàn thành lượt học!' : 'Không có câu nào cần học lúc này'}</h1>
           {stats.answered > 0 ? (
             <div className="grid grid-cols-3 gap-3">
@@ -207,7 +208,7 @@ export default function StudyPage() {
           )}
           {stats.confidentWrong > 0 && (
             <p className="rounded-xl border-2 border-dashed bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              ⚠ Có {stats.confidentWrong} câu bạn chắc chắn nhưng trả lời sai. Những câu này sẽ được ưu tiên trong lần ôn tới.
+              <TriangleAlert className="mr-1" /> Có {stats.confidentWrong} câu bạn chắc chắn nhưng trả lời sai. Những câu này sẽ được ưu tiên trong lần ôn tới.
             </p>
           )}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -229,7 +230,7 @@ export default function StudyPage() {
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-3 pb-28">
       <header className="flex items-center gap-3">
         <Link to="/" className="sk-press grid size-10 place-items-center rounded-lg text-2xl ring-1 hover:bg-[#ffd6d6] dark:hover:bg-red-950" aria-label="Thoát">
-          ×
+          <X className="size-6" />
         </Link>
         <div className="flex-1">
           <div className="mb-1 flex justify-between text-xs text-slate-500">
@@ -244,20 +245,20 @@ export default function StudyPage() {
 
       <div className="mt-3 flex flex-wrap items-center gap-1 text-sm">
         <Button size="sm" variant="ghost" onClick={() => setHideFirst((v) => !v)} title="Ẩn lựa chọn để tự nghĩ trước">
-          🧠 {hideFirst ? 'Đang bật nghĩ trước' : 'Nghĩ trước'}
+          <Brain className="mr-1" /> {hideFirst ? 'Đang bật nghĩ trước' : 'Nghĩ trước'}
         </Button>
         <span className="flex-1" />
         <Button size="sm" variant="ghost" onClick={toggleStar} title="Gắn sao (F)">
-          {q.starred ? '⭐' : '☆'}
+          <Star className={q.starred ? 'fill-amber-400 text-amber-600' : ''} />
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setEditing(q)} title="Sửa câu hỏi (E)">
-          ✏️
+          <Pencil />
         </Button>
         <Button size="sm" variant="ghost" onClick={toggleFlag} title="Báo câu này sai đề">
-          {q.flagged ? '🚩' : '⚑'}
+          <Flag className={q.flagged ? 'fill-red-500 text-red-600' : ''} />
         </Button>
         <Button size="sm" variant="ghost" onClick={undo} disabled={!history.length} title="Hoàn tác (Z)">
-          ↶
+          <Undo2 />
         </Button>
       </div>
 
@@ -277,9 +278,9 @@ export default function StudyPage() {
             <div
               className={`animate-pop rounded-2xl border-2 border-dashed p-4 ${result.correct ? 'rotate-[-0.5deg] bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'rotate-[0.5deg] bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100'}`}
             >
-              <div className="text-lg font-bold">{result.correct ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
+              <div className="text-lg font-bold">{result.correct ? <><CircleCheck className="mr-1" />Chính xác!</> : <><CircleX className="mr-1" />Chưa đúng</>}</div>
               {!result.correct && result.confidence === 'sure' && (
-                <p className="mt-1 font-medium">⚠ Bạn chắc chắn nhưng lại sai — hãy đọc kỹ giải thích, câu này sẽ được ưu tiên ôn lại.</p>
+                <p className="mt-1 font-medium"><TriangleAlert className="mr-1" /> Bạn chắc chắn nhưng lại sai — hãy đọc kỹ giải thích, câu này sẽ được ưu tiên ôn lại.</p>
               )}
               {result.correct && result.confidence === 'guess' && <p className="mt-1 text-sm">Đúng nhưng do đoán — câu này sẽ được ôn lại sớm hơn.</p>}
               <p className="mt-1 text-sm opacity-80">
@@ -294,7 +295,7 @@ export default function StudyPage() {
             </div>
             {q.explanation && (
               <div className="rounded-2xl bg-white p-4 ring-1 dark:bg-slate-900">
-                <div className="mb-1 text-sm font-semibold text-slate-500">💡 Giải thích</div>
+                <div className="mb-1 text-sm font-semibold text-slate-500"><Lightbulb className="mr-1" />Giải thích</div>
                 <Markdown src={q.explanation} />
               </div>
             )}

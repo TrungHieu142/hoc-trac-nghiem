@@ -5,6 +5,7 @@ import { updateQuestion } from '../db/repo';
 import type { Option, Question } from '../types';
 import { Button, Field, inputCls, Modal } from './ui';
 import { LETTERS } from '../lib/parser/normalize';
+import { Pin, X } from 'lucide-react';
 
 export function QuestionEditor({ q, onClose, onSaved }: { q: Question | null; onClose: () => void; onSaved?: (q: Question) => void }) {
   const decks = useLiveQuery(() => db.decks.toArray(), []) ?? [];
@@ -55,7 +56,7 @@ export function QuestionEditor({ q, onClose, onSaved }: { q: Question | null; on
           <textarea className={`${inputCls} min-h-24`} value={text} onChange={(e) => setText(e.target.value)} />
         </Field>
         <div className="space-y-2">
-          <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Lựa chọn — tích ô ✓ cho đáp án đúng, 📌 để giữ cố định khi xáo</span>
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Lựa chọn — tích ô ✓ cho đáp án đúng, <Pin className="size-4" /> để giữ cố định khi xáo</span>
           {options.map((o, i) => (
             <div key={i} className="flex items-center gap-2">
               <label className="flex shrink-0 cursor-pointer items-center gap-1" title="Đáp án đúng">
@@ -78,7 +79,7 @@ export function QuestionEditor({ q, onClose, onSaved }: { q: Question | null; on
                 className={`grid size-10 shrink-0 place-items-center rounded-lg ${o.fixed ? 'bg-indigo-100 dark:bg-indigo-900' : 'opacity-40 hover:opacity-100'}`}
                 onClick={() => setOptions((arr) => arr.map((x, j) => (j === i ? { ...x, fixed: !x.fixed } : x)))}
               >
-                📌
+                <Pin className="size-4" />
               </button>
               <button
                 type="button"
@@ -89,7 +90,7 @@ export function QuestionEditor({ q, onClose, onSaved }: { q: Question | null; on
                   setCorrect((c) => c.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)));
                 }}
               >
-                ✕
+                <X className="size-4" />
               </button>
             </div>
           ))}
