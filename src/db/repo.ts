@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { db, dayKey } from './db';
 import { HARD_LAPSES, MASTERED_DAYS } from '../lib/constants';
-import type { Confidence, DailyStat, Deck, Option, Question, ReviewState, StudyMode } from '../types';
+import type { Confidence, DailyStat, Deck, Option, Question, ReviewLogEntry, ReviewState, StudyMode } from '../types';
 import { makeNormText, makeSearchText } from '../lib/parser/normalize';
 import { applyAnswer, newLearningState } from '../lib/scheduler/scheduler';
 import type { Settings } from '../lib/settings';
@@ -169,9 +169,40 @@ export async function moveQuestions(ids: number[], deckId: number) {
   });
 }
 
+/** Xóa sạch tiến độ: trạng thái ôn, lịch sử trả lời và phần số liệu theo ngày do các lượt đó đóng góp */
 export async function resetProgress(opts: { deckId?: number; ids?: number[] }) {
-  if (opts.ids) await db.states.bulkDelete(opts.ids);
-  else if (opts.deckId !== undefined) await db.states.where('deckId').equals(opts.deckId).delete();
+  await db.transaction('rw', [db.states, db.logs, db.daily], async () => {
+    let logs: ReviewLogEntry[] = [];
+    if (opts.ids) {
+      await db.states.bulkDelete(opts.ids);
+      logs = await db.logs.where('questionId').anyOf(opts.ids).toArray();
+    } else if (opts.deckId !== undefined) {
+      await db.states.where('deckId').equals(opts.deckId).delete();
+      logs = await db.logs.where('deckId').equals(opts.deckId).toArray();
+    }
+    if (!logs.length) return;
+    await db.logs.bulkDelete(logs.map((l) => l.id!));
+    const byDay = new Map<string, ReviewLogEntry[]>();
+    for (const l of logs) byDay.set(l.day, [...(byDay.get(l.day) ?? []), l]);
+    for (const [day, ls] of byDay) {
+      const d = await db.daily.get(day);
+      if (!d) continue;
+      const count = Math.max(0, d.count - ls.length);
+      if (count === 0) {
+        await db.daily.delete(day);
+        continue;
+      }
+      const reviews = ls.filter((l) => !l.isNew && l.mode !== 'exam').length;
+      await db.daily.put({
+        day,
+        count,
+        correct: Math.max(0, d.correct - ls.filter((l) => l.correct).length),
+        newCount: Math.max(0, d.newCount - ls.filter((l) => l.isNew).length),
+        reviewCount: Math.max(0, (d.reviewCount ?? 0) - reviews),
+        ms: Math.max(0, d.ms - ls.reduce((t, l) => t + l.ms, 0)),
+      });
+    }
+  });
 }
 
 // ---------------- Ghi kết quả trả lời ----------------
