@@ -294,7 +294,7 @@ export default function StudyPage() {
               </p>
             </div>
             {q.explanation && (
-              <div className="rounded-2xl bg-white p-4 ring-1 dark:bg-slate-900">
+              <div className="rounded-3xl bg-white p-5 ring-1 dark:bg-slate-900">
                 <div className="mb-1 text-sm font-semibold text-slate-500"><Lightbulb className="mr-1" />Giải thích</div>
                 <Markdown src={q.explanation} />
               </div>

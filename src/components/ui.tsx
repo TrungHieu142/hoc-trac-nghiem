@@ -31,7 +31,7 @@ export function Button({
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl bg-white p-4 ring-1 dark:bg-slate-900 ${className}`}>
+    <div className={`rounded-3xl bg-white p-5 ring-1 dark:bg-slate-900 ${className}`}>
       {children}
     </div>
   );
@@ -67,7 +67,7 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`sk-tape animate-pop max-h-[92vh] w-full overflow-y-auto rounded-2xl bg-white p-5 ring-1 dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        className={`sk-tape animate-pop max-h-[92vh] w-full overflow-y-auto rounded-3xl bg-white p-6 ring-1 dark:bg-slate-900 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-xl">{title}</h2>
@@ -140,7 +140,7 @@ export function Chip({ active, onClick, children, color }: { active: boolean; on
     <button
       type="button"
       onClick={onClick}
-      className={`sk-press inline-flex min-h-9 items-center gap-2 rounded-xl px-3 ring-1 ${
+      className={`sk-press inline-flex min-h-9 items-center gap-2 rounded-xl px-3 py-1 text-left ring-1 ${
         active ? 'sk-hatch bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-[#fff4c2] dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
       }`}
     >

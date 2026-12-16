@@ -246,7 +246,7 @@ export default function HomePage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
         <div className="min-w-0 space-y-6">
-          <section className="sk-tape mt-3 rounded-3xl bg-white p-5 ring-1 sm:p-7 dark:bg-slate-900">
+          <section className="sk-tape mt-3 rounded-3xl bg-white px-6 py-7 ring-1 sm:p-8 dark:bg-slate-900">
             <div className="md:flex md:items-center md:gap-7 lg:block xl:flex">
               <div className="grid grid-cols-3 gap-3 text-center md:flex-1">
                 <div className="flex rotate-[-2deg] flex-col justify-center rounded-xl bg-[#ffe9a8] px-1 py-2 ring-1 md:py-4 dark:bg-amber-900/60">
