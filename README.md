@@ -36,7 +36,6 @@ Các lệnh khác:
 | `npm test` | Chạy kiểm thử (bộ nhận dạng câu hỏi, ánh xạ điểm FSRS) |
 | `npm run build` | Tạo bản chạy thật trong thư mục `dist/` |
 | `npm run preview` | Xem thử bản `dist/` |
-| `node scripts/gen-icons.mjs` | Tạo lại icon PWA |
 
 ---
 
