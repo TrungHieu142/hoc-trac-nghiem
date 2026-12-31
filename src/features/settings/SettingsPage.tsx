@@ -1,3 +1,4 @@
+import { isNative } from '../../lib/native';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getMeta } from '../../db/db';
@@ -114,8 +115,8 @@ export default function SettingsPage() {
       <Card className="space-y-4">
         <h2 className="font-semibold">Sao lưu & khôi phục</h2>
         <p className="text-sm text-slate-500">
-          Dữ liệu chỉ lưu trên trình duyệt này ({counts?.d ?? 0} bộ đề, {counts?.q.toLocaleString('vi') ?? 0} câu, {counts?.l.toLocaleString('vi') ?? 0} lượt trả lời). Xóa dữ liệu
-          trình duyệt sẽ mất hết — hãy sao lưu định kỳ, và dùng file sao lưu để chuyển sang máy khác.
+          Dữ liệu chỉ lưu {isNative ? 'trong app trên máy này' : 'trên trình duyệt này'} ({counts?.d ?? 0} bộ đề, {counts?.q.toLocaleString('vi') ?? 0} câu, {counts?.l.toLocaleString('vi') ?? 0} lượt trả lời). {isNative ? 'Gỡ app hoặc xóa dữ liệu app' : 'Xóa dữ liệu trình duyệt'}{' '}
+          sẽ mất hết — hãy sao lưu định kỳ, và dùng file sao lưu để chuyển sang máy khác.
           <br />
           Lần sao lưu gần nhất: <b>{lastBackup ? new Date(lastBackup).toLocaleString('vi') : 'chưa bao giờ'}</b>
         </p>
@@ -135,7 +136,7 @@ export default function SettingsPage() {
           <input
             ref={fileRef}
             type="file"
-            accept=".json,application/json"
+            accept={isNative ? undefined : '.json,application/json'}
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];

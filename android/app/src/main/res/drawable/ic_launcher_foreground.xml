@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phiếu trả lời + dấu tick, vẽ lại từ public/favicon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="21" android:translateY="20">
+    <group android:rotation="-8" android:pivotX="29" android:pivotY="34">
+      <path android:fillColor="#2B2A28" android:pathData="M14.5,16.2L46.8,15.4L47.6,55.6L15.4,56.4Z"/>
+      <path android:fillColor="#FFFDF6" android:strokeColor="#2B2A28" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M12,13.4c10.6,-0.5 21.3,-0.6 32,-0.4l0.6,40.2c-10.8,0.4 -21.5,0.5 -32.2,0.3Z"/>
+      <path android:strokeColor="#2B2A28" android:strokeWidth="2.2" android:strokeLineCap="round"
+          android:pathData="M16.2,23a2.8,2.8 0,1 1,5.6 0a2.8,2.8 0,1 1,-5.6 0M25,23.2h13.5M16.2,33a2.8,2.8 0,1 1,5.6 0a2.8,2.8 0,1 1,-5.6 0M25,33.1h10M16.2,43a2.8,2.8 0,1 1,5.6 0a2.8,2.8 0,1 1,-5.6 0M25,43h12"/>
+    </group>
+    <path android:strokeColor="#FFFDF6" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17.5,34.5c3,2.6 5.6,6 8.2,10.2C31.6,33 40.4,21.6 53.5,11.5"/>
+    <path android:strokeColor="#2D4FBF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17.5,34.5c3,2.6 5.6,6 8.2,10.2C31.6,33 40.4,21.6 53.5,11.5"/>
+  </group>
+</vector>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Học Trắc Nghiệm</string>
+    <string name="title_activity_main">Học Trắc Nghiệm</string>
+    <string name="package_name">io.github.trunghieu142.hoctracnghiem</string>
+    <string name="custom_url_scheme">io.github.trunghieu142.hoctracnghiem</string>
+</resources>

@@ -1,3 +1,4 @@
+import { isNative, saveNative } from '../native';
 
 export type FileContent =
   | { kind: 'text'; text: string }
@@ -55,7 +56,8 @@ export async function readImportFile(file: File): Promise<FileContent> {
   return { kind: 'text', text: await file.text() };
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
+export async function downloadBlob(blob: Blob, filename: string) {
+  if (isNative) return saveNative(blob, filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -67,7 +69,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function downloadText(text: string, filename: string, type = 'text/plain;charset=utf-8') {
-  downloadBlob(new Blob([text], { type }), filename);
+  return downloadBlob(new Blob([text], { type }), filename);
 }
 
 export async function downloadXlsx(rows: unknown[][], filename: string, sheetName = 'CauHoi') {
@@ -77,7 +79,7 @@ export async function downloadXlsx(rows: unknown[][], filename: string, sheetNam
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sheetName);
   const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-  downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename);
+  await downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename);
 }
 
 export const SAMPLE_TEXT = `Câu 1: Thủ đô của Việt Nam là?

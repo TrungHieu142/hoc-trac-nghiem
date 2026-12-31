@@ -6,6 +6,7 @@ import { createDeck, findExistingDuplicates, importQuestions, type ImportResult 
 import { Button, Card, Field, inputCls, Markdown, ProgressBar } from '../../components/ui';
 import { parseText, questionToText, type ParsedQuestion } from '../../lib/parser/textParser';
 import { guessMapping, parseJsonQuestions, parseRows, type ColumnMapping, type ColumnRole } from '../../lib/parser/sheetParser';
+import { isNative } from '../../lib/native';
 import { downloadText, downloadXlsx, readImportFile, SAMPLE_SHEET, SAMPLE_TEXT } from '../../lib/parser/files';
 import { LETTERS, makeNormText } from '../../lib/parser/normalize';
 import { isBackupFile } from '../../lib/backup';
@@ -372,7 +373,7 @@ export default function ImportPage() {
             ref={fileRef}
             type="file"
             hidden
-            accept=".txt,.md,.docx,.xlsx,.xls,.csv,.ods,.json"
+            accept={isNative ? undefined : '.txt,.md,.docx,.xlsx,.xls,.csv,.ods,.json'}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) onFile(f);

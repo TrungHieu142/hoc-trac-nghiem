@@ -1,0 +1,38 @@
+name: Build APK Android
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:android
+      - run: ./gradlew assembleRelease --no-daemon -PversionCode=${{ github.run_number }}
+        working-directory: android
+      # APK chưa ký. Khóa ký chỉ nằm trên máy tác giả nên kèm luôn apksigner để ký tại chỗ
+      - run: |
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/
+          cp "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/lib/apksigner.jar" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-chua-ky
+          path: out

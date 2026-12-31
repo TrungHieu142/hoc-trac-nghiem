@@ -193,7 +193,7 @@ export default function ExamPage() {
   const q = qs[idx];
   const answeredCount = Object.values(answers).filter((a) => a.length).length;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col p-4">
+    <div data-confirm-exit="Thoát bài thi? Bài đang làm sẽ mất." className="mx-auto flex min-h-dvh max-w-3xl flex-col p-4">
       <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 bg-slate-50/95 px-4 py-2 backdrop-blur dark:bg-slate-950/95">
         <span className="font-semibold">
           Câu {idx + 1}/{qs.length}

@@ -31,7 +31,7 @@ export async function exportAll(includeLogs = true) {
     logs: includeLogs ? await db.logs.toArray() : [],
     daily: await db.daily.toArray(),
   };
-  downloadText(JSON.stringify(data), `sao-luu-trac-nghiem-${stamp()}.json`, 'application/json');
+  await downloadText(JSON.stringify(data), `sao-luu-trac-nghiem-${stamp()}.json`, 'application/json');
   await setMeta('lastBackupAt', Date.now());
 }
 
@@ -110,7 +110,7 @@ export async function exportDeck(deckId: number, format: 'json' | 'xlsx') {
       explanation: q.explanation,
       tags: q.tags,
     }));
-    downloadText(JSON.stringify({ name: deck?.name, questions: out }, null, 1), `${safe}.json`, 'application/json');
+    await downloadText(JSON.stringify({ name: deck?.name, questions: out }, null, 1), `${safe}.json`, 'application/json');
   } else {
     const maxOpt = Math.max(4, ...qs.map((q) => q.options.length));
     const header = ['Câu hỏi', ...LETTERS.slice(0, maxOpt).split(''), 'Đáp án', 'Giải thích', 'Tags'];
