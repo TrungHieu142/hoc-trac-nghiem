@@ -4,3 +4,7 @@ dev-dist
 *.local
 .DS_Store
 .claude
+
+# Khóa ký APK: KHÔNG đưa lên GitHub
+khoa-ky
+apk
